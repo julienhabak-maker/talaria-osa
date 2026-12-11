@@ -579,8 +579,6 @@ footer{background:var(--soft);color:var(--muted);border-top:1px solid var(--line
 .modal-close{border-radius:50%;background:#fff;color:#1d1d1f;border:0;box-shadow:0 1px 6px rgba(0,0,0,.15)}
 .hl li::before{border-radius:50%}
 .street-note{color:var(--muted)}
-.nego{display:inline-block;vertical-align:middle;margin:-4px 0 0 10px;font:600 .74rem/1 Inter,system-ui,sans-serif;letter-spacing:0;padding:6px 10px;border-radius:999px;background:#fff1e8;color:var(--accent);white-space:nowrap}
-.nego-sm{display:block;font-size:.75rem;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body>
@@ -894,11 +892,11 @@ const T = {
 const UI = {
   es:{ask:"Consultar", oneWay:"ida", roundTrip:"ida y vuelta", year:"Modelo 2026", yearLbl:"Año", versionLbl:"Versión", equip:"Equipo de calle", note_l1e:"Versión de calle con homologación europea L1e (categoría ciclomotor): limitada a 45 km/h, con luces LED, luz de freno y direccionales. Pregúntanos por la inscripción en Costa Rica.", note_l3e:"Versión de calle con homologación europea L3e-A1 (como una moto de 125 cc), con luces LED, luz de freno y direccionales. Pregúntanos por la inscripción en Costa Rica.", strengths:"Puntos fuertes", details:"Ver ficha", want:"La quiero", speed:"km/h", power:"kW", range:"km", topSpeed:"Velocidad", peak:"Potencia", autonomy:"Autonomía",
       battery:"Batería", torque:"Torque", charge:"Tiempo de carga", weight:"Peso (con batería)", seat:"Altura asiento", wheels:"Aros", brakes:"Frenos", susp:"Suspensión", price:"Precio",
-      from:"Precio desde", nego:"Precio negociable", approx:"≈ ₡", interest:"Me interesa:", any:"Me interesan varios modelos", yes:"✓ Sí llegas", no:"✗ Muy lejos",
+      from:"Precio desde", approx:"≈ ₡", interest:"Me interesa:", any:"Me interesan varios modelos", yes:"✓ Sí llegas", no:"✗ Muy lejos",
       vidPh:"Agrega un video de YouTube o un archivo en /videos", hello:"¡Hola! Me interesa una Talaria", marquee:["Sin gasolina","Sin ruido","Uvita","Ojochal","Dominical","Puerto Jiménez","Sierpe","Drake","Pura vida"]},
   en:{ask:"Ask us", oneWay:"each way", roundTrip:"round trip", year:"2026 model", yearLbl:"Year", versionLbl:"Version", equip:"Street equipment", note_l1e:"Street version with European L1e (moped) approval: limited to 45 km/h, with LED lights, brake light and turn signals. Ask us about registration in Costa Rica.", note_l3e:"Street version with European L3e-A1 approval (like a 125 cc motorcycle), with LED lights, brake light and turn signals. Ask us about registration in Costa Rica.", strengths:"Strengths", details:"Full specs", want:"I want it", speed:"km/h", power:"kW", range:"km", topSpeed:"Top speed", peak:"Power", autonomy:"Range",
       battery:"Battery", torque:"Torque", charge:"Charge time", weight:"Weight (with battery)", seat:"Seat height", wheels:"Wheels", brakes:"Brakes", susp:"Suspension", price:"Price",
-      from:"Price from", nego:"Negotiable price", approx:"≈ ₡", interest:"Interested in:", any:"I'm interested in several models", yes:"✓ You'll make it", no:"✗ Too far",
+      from:"Price from", approx:"≈ ₡", interest:"Interested in:", any:"I'm interested in several models", yes:"✓ You'll make it", no:"✗ Too far",
       vidPh:"Add a YouTube ID or a file in /videos", hello:"Hi! I'm interested in a Talaria", marquee:["No gas","No noise","Uvita","Ojochal","Dominical","Puerto Jiménez","Sierpe","Drake","Pura vida"]}
 };
 
@@ -981,7 +979,7 @@ function renderModels(){
         ${[["topSpeed", (s.speed || 0)/max.speed],["peak", (s.powerNum || 0)/max.power],["autonomy", s.calcKm/max.range]].map(([lbl,f]) =>
           `<div class="bar"><label><span>${UI[lang][lbl]}</span></label><i style="--w:${Math.round(Math.min(f,1)*100)}%"></i></div>`).join("")}
         <div class="price-row">
-          <div class="price">${usd(v.price)}<span class="nego">${UI[lang].nego}</span><small>${UI[lang].from} · ${crc(v.price)}</small></div>
+          <div class="price">${usd(v.price)}<small>${UI[lang].from} · ${crc(v.price)}</small></div>
           <div class="btns">
             <button class="btn btn-ghost" data-open="${b.id}">${UI[lang].details}</button>
             <a class="btn btn-primary" target="_blank" href="${wa(UI[lang].hello + ": " + label(b, v))}">${UI[lang].want}</a>
@@ -1000,7 +998,7 @@ function renderCompare(){
   const cs = COMBOS(), base = (b, v) => specRows(b, v).slice(0, 10), first = base(cs[0].b, cs[0].v);
   const rows = first.slice(2).map((r, i) => `<tr><th>${r[0]}</th>${cs.map(c => `<td>${base(c.b, c.v)[i+2][1]}</td>`).join("")}</tr>`).join("");
   $("#cmpTable").innerHTML = `<thead><tr><th></th>${cs.map(c => `<th>${c.b.name.replace("Talaria ","")}<small class="th-ver">${L(VERSIONS[c.v.key].short)} · 2026</small></th>`).join("")}</tr></thead>
-    <tbody>${rows}<tr><th>${UI[lang].price}</th>${cs.map(c => `<td><b style="color:var(--accent);font-size:1.15rem">${usd(c.v.price)}</b><small class="nego-sm">${UI[lang].nego}</small></td>`).join("")}</tr></tbody>`;
+    <tbody>${rows}<tr><th>${UI[lang].price}</th>${cs.map(c => `<td><b style="color:var(--accent);font-size:1.15rem">${usd(c.v.price)}</b></td>`).join("")}</tr></tbody>`;
 }
 
 let openId = null;
@@ -1019,7 +1017,7 @@ function openModel(id){
         ${verToggle(b)}
         ${v.key !== "mx" ? `<p class="street-note">${UI[lang]["note_" + v.key]}</p>` : ""}
         <ul class="hl">${L(b.hl).map(h => `<li>${h}</li>`).join("")}</ul>
-        <div class="price">${usd(v.price)}<span class="nego">${UI[lang].nego}</span><small>${crc(v.price)}</small></div>
+        <div class="price">${usd(v.price)}<small>${crc(v.price)}</small></div>
         <a class="btn btn-wa" style="margin-top:18px" target="_blank" href="${wa(UI[lang].hello + ": " + label(b, v))}">${UI[lang].want}</a>
       </div>
       <table class="spec-tbl">${specRows(b, v).map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")}</table>
